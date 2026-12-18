@@ -205,16 +205,17 @@ class XDRBaseReader(base.ReaderBase):
             self._load_offsets()
         else:
             self._read_offsets(store=True)
+        if dt is not None:
+            self._ts_kwargs["dt"] = dt
         frame = self._xdr.read()
         try:
             xdr_frame = self._xdr.read()
             if dt is None:
                 dt = xdr_frame.time - frame.time
-            else:
-                self._ts_kwargs["dt"] = dt
             self._xdr.seek(1)
         except StopIteration:
-            dt = 0
+            if dt is None:
+                dt = 0
 
         self.ts = self._Timestep(self.n_atoms, **self._ts_kwargs)
         self._frame = 0
