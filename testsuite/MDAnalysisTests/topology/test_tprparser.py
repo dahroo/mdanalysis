@@ -21,6 +21,7 @@
 # J. Comput. Chem. 32 (2011), 2319--2327, doi:10.1002/jcc.21787
 #
 import functools
+import warnings
 
 import MDAnalysis as mda
 import MDAnalysis.topology.TPRParser
@@ -398,10 +399,15 @@ def test_fail_for_unsupported_files(tpr_path, expected_exception):
 def test_no_elements(tpr_path):
     """
     If the TPR does not contain element information, the element topology
-    attribute is not defined.
+    attribute is not defined and a warning is raised.
     """
     parser = MDAnalysis.topology.TPRParser.TPRParser(tpr_path)
-    topology = parser.parse()
+    wmsg = (
+        "No valid atomic numbers found in TPR file, elements attribute "
+        "will not be populated"
+    )
+    with pytest.warns(UserWarning, match=wmsg):
+        topology = parser.parse()
     with pytest.raises(AttributeError):
         _ = topology.elements
 
@@ -409,7 +415,12 @@ def test_no_elements(tpr_path):
 def test_elements():
     tpr_path = TPR
     parser = MDAnalysis.topology.TPRParser.TPRParser(tpr_path)
-    topology = parser.parse()
+    wmsg = (
+        "Unknown atomic numbers found for some atoms, these "
+        "have been given an empty element record"
+    )
+    with pytest.warns(UserWarning, match=wmsg):
+        topology = parser.parse()
     reference = np.array(
         (
             "H,C,H,H,C,H,H,H,C,H,H,H,C,O,N,H,C,H,C,H,H,C,H,C,H,H,H,C,H,H,"
@@ -430,6 +441,15 @@ def test_elements():
     )
     # fmt: on
     assert_equal(topology.elements.values[-20:], reference)
+
+
+def test_elements_no_warning():
+    parser = MDAnalysis.topology.TPRParser.TPRParser(TPR2025_0)
+    with warnings.catch_warnings(record=True) as record:
+        warnings.simplefilter("always")
+        topology = parser.parse()
+    assert len(record) == 0
+    assert np.all(topology.elements.values != "")
 
 
 @pytest.mark.parametrize(

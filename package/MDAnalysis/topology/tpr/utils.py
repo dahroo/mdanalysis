@@ -47,9 +47,12 @@ Then compose the stuffs in the format :class:`MDAnalysis.Universe` reads in.
 The module also contains the :func:`do_inputrec` to read the TPR header with.
 """
 
+import logging
+import struct
+import warnings
+
 import numpy as np
 from mda_xdrlib import xdrlib
-import struct
 
 from . import obj
 from . import setting
@@ -73,6 +76,8 @@ from ...core.topologyattrs import (
     Dihedrals,
     Impropers,
 )
+
+logger = logging.getLogger("MDAnalysis.topology.TPRparser")
 
 
 class TPXUnpacker(xdrlib.Unpacker):
@@ -442,8 +447,25 @@ def do_mtop(data, fver, tpr_resid_from_one=False, precision=4):
     )
 
     if any(elements):
-        elements = Elements(np.array(elements, dtype=object))
-        top.add_TopologyAttr(elements)
+        elements_arr = np.array(elements, dtype=object)
+        if np.any(elements_arr == ""):
+            msg = (
+                "Unknown atomic numbers found for some atoms, these "
+                "have been given an empty element record. If needed these "
+                "can be guessed using "
+                "universe.guess_TopologyAttrs(to_guess=['elements'])."
+            )
+            logger.warning(msg)
+            warnings.warn(msg)
+        top.add_TopologyAttr(Elements(elements_arr))
+    else:
+        msg = (
+            "No valid atomic numbers found in TPR file, elements attribute "
+            "will not be populated. If needed these can be guessed using "
+            "universe.guess_TopologyAttrs(to_guess=['elements'])."
+        )
+        logger.warning(msg)
+        warnings.warn(msg)
 
     # NOTE: the tpr striding code below serves the
     # purpose of placing us in a suitable "seek" position

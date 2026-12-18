@@ -165,6 +165,11 @@ Versions prior to Gromacs 4.0.x are not supported.
    describing the chain of a protein (in the sense of the PDB chainID) and set
    the topology attribute `chainID` to "XXX". In all other cases, the chainID
    remains the full molblock name. The `segID` is never changed.
+
+.. versionchanged:: 2.12.0
+   A `UserWarning` is now emitted when no valid atomic numbers are found or
+   when some atoms have unrecognized atomic numbers (assigned an empty element
+   record).
 """
 
 __author__ = "Zhuyi Xue"

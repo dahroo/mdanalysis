@@ -15,7 +15,8 @@ The rules for this file:
 
 -------------------------------------------------------------------------------
 ??/??/?? IAlibay, sumitsaraswat362, BradyAJohnston, carlosvega, erikfransson,
-         orbeckst, jberg5, jpkrowe, javin1106, thebhavye, tanmaysainighy
+         orbeckst, jberg5, jpkrowe, javin1106, thebhavye, tanmaysainighy,
+         dahroo
 
  * 2.12.0
 
@@ -40,6 +41,8 @@ Fixes
    docstrings (Issue #5575).
 
 Enhancements
+ * `TPRParser` now emits a `UserWarning` when unrecognized or missing atomic
+   numbers lead to empty or unpopulated `elements` attributes (Issue #3502)
  * DSSP finds the hydrogens of all residues with one selection instead of
    one per residue, so constructing DSSP is 30-50x faster, and fills in
    hydrogen positions without a loop over residues for
