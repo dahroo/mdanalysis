@@ -215,3 +215,29 @@ class TestXYZWriterNames(object):
 
         u2 = mda.Universe(outfile)
         assert_equal(u2.atoms.names, u.atoms.elements)
+
+    @pytest.mark.parametrize(
+        "indices",
+        [
+            [0, 2, 1],
+            [2, 1, 0],
+            [2, 2, 0],
+            [2, 0],
+            [0, 1, 2],
+        ],
+    )
+    def test_write_reordered_atomgroup(self, outfile, indices):
+        u = mda.Universe.empty(n_atoms=3, trajectory=True)
+        u.add_TopologyAttr("names", ["O", "N", "H"])
+        u.atoms.positions = np.array(
+            [[0.0, 0.0, 0.0], [2.0, 0.0, 0.0], [0.0, 1.5, 0.0]],
+            dtype=np.float32,
+        )
+
+        ordered = u.select_atoms("all")[indices]
+        with XYZWriter(outfile, n_atoms=ordered.n_atoms) as writer:
+            writer.write(ordered)
+
+        u2 = mda.Universe(outfile)
+        assert_equal(u2.atoms.names, ordered.names)
+        assert_almost_equal(u2.atoms.positions, ordered.positions, decimal=5)

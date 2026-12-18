@@ -247,7 +247,9 @@ class XYZWriter(base.WriterBase):
             if hasattr(obj, "universe"):
                 # For AtomGroup and children (Residue, ResidueGroup, Segment)
                 ts_full = obj.universe.trajectory.ts
-                if ts_full.n_atoms == atoms.n_atoms:
+                if ts_full.n_atoms == atoms.n_atoms and np.array_equal(
+                    atoms.indices, obj.universe.atoms.indices
+                ):
                     ts = ts_full
                 else:
                     # Only populate a time step with the selected atoms.

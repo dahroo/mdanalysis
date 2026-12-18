@@ -15,11 +15,15 @@ The rules for this file:
 
 -------------------------------------------------------------------------------
 ??/??/?? IAlibay, sumitsaraswat362, BradyAJohnston, carlosvega, erikfransson,
-         orbeckst, jberg5, jpkrowe, javin1106, thebhavye, tanmaysainighy
+         orbeckst, jberg5, jpkrowe, javin1106, thebhavye, tanmaysainighy,
+         dahroo
 
  * 2.12.0
 
 Fixes
+ * Fixed `XYZWriter.write` ignoring atom reordering or duplicate indices when
+   writing an `AtomGroup` with the same number of atoms as the full trajectory
+   (Issue #3756)
  * Fixed `DefaultGuesser.guess_atom_element` by adding a GD entry to
    `TABLE_ATOMELEMENTS` so atom names like `GD` and `GD3` are guessed as
    gadolinium (`GD`) instead of `G` (Issue #5578)
